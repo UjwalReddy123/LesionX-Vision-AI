@@ -1,21 +1,21 @@
-"""Matplotlib and Plotly reporting utilities."""
-import matplotlib.pyplot as plt
+"""Plotting helpers for ROC/PR and calibration curves."""
 from pathlib import Path
+import matplotlib.pyplot as plt
 
 
-def save_confusion_matrix(matrix, class_names, output_path):
-    output_path = Path(output_path)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+def save_calibration_or_curve(points_x, points_y, output_path, xlabel, ylabel,
+                              title, reference_x=None, reference_y=None):
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(6, 5))
-    ax.imshow(matrix, cmap="Blues")
-    ax.set_xticks(range(len(class_names)), class_names)
-    ax.set_yticks(range(len(class_names)), class_names)
-    for i in range(len(class_names)):
-        for j in range(len(class_names)):
-            ax.text(j, i, str(matrix[i][j]), ha="center", va="center")
-    ax.set_xlabel("Predicted")
-    ax.set_ylabel("Actual")
+    ax.plot(points_x, points_y, marker="o")
+    if reference_x is not None:
+        ax.plot(reference_x, reference_y, linestyle="--", color="gray")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.grid(alpha=.25)
     fig.tight_layout()
-    fig.savefig(output_path, dpi=200)
+    fig.savefig(path, dpi=200)
     plt.close(fig)
-    return output_path
+    return path

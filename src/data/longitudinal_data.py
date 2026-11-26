@@ -1,24 +1,24 @@
-"""Morphological feature extraction from a dermoscopic crop."""
-from pathlib import Path
-import cv2
-import numpy as np
+"""Validate stable-lesion longitudinal sequences and future leakage boundaries."""
+from __future__ import annotations
+import pandas as pd
 
 
-def extract_morphological_features(path: str | Path) -> dict:
-    """Extract exploratory contour descriptors from a supplied lesion crop."""
-    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
-    if image is None:
-        raise ValueError(f"Unreadable image: {path}")
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    gray = cv2.GaussianBlur(gray, (5, 5), 0)
-    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
-        return {"area": 0.0, "perimeter": 0.0, "circularity": 0.0, "aspect_ratio": 1.0}
-    contour = max(contours, key=cv2.contourArea)
-    area = float(cv2.contourArea(contour))
-    perimeter = float(cv2.arcLength(contour, True))
-    x, y, w, h = cv2.boundingRect(contour)
-    circularity = float(4 * np.pi * area / (perimeter * perimeter)) if perimeter else 0.0
-    return {"area": area, "perimeter": perimeter, "circularity": circularity,
-            "aspect_ratio": float(w / h) if h else 1.0}
+def prepare_longitudinal_data(frame: pd.DataFrame, lesion_col: str,
+                              patient_col: str, date_col: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    for column in (lesion_col, patient_col, date_col):
+        if column not in frame:
+            raise KeyError(f"Missing longitudinal column: {column}")
+    result = frame.copy()
+    result["__parsed_date"] = pd.to_datetime(result[date_col], errors="coerce", utc=True)
+    result = result.dropna(subset=["__parsed_date", lesion_col, patient_col])
+    counts = result.groupby([patient_col, lesion_col], dropna=False)["__parsed_date"].nunique()
+    valid_keys = counts[counts >= 2].index
+    if len(valid_keys) == 0:
+        empty = result.iloc[0:0].copy()
+        return empty, pd.DataFrame({"status": ["No genuine repeated stable-lesion observations detected"]})
+    keys = pd.MultiIndex.from_frame(result[[patient_col, lesion_col]])
+    result = result[keys.isin(valid_keys)].copy()
+    result = result.sort_values([patient_col, lesion_col, "__parsed_date"])
+    report = pd.DataFrame({"stable_lesion_sequences": [len(valid_keys)],
+                           "observation_rows": [len(result)]})
+    return result, report
