@@ -1,0 +1,15 @@
+data:
+  dataset_root: "/content/drive/MyDrive/LesionX_Datasets/SLICE-3D"
+  metadata_patterns: ["*.csv", "*.xlsx", "*.parquet"]
+  image_extensions: [".jpg", ".jpeg", ".png", ".tif", ".tiff"]
+  patient_id_candidates: ["patient_id", "patient", "subject_id", "subject", "isic_id"]
+  lesion_id_candidates: ["lesion_id", "lesion", "skin_lesion_id", "image_id"]
+  date_candidates: ["visit_date", "date", "acquisition_date", "timestamp"]
+  image_id_candidates: ["image_id", "filename", "file_name", "image", "path"]
+  label_candidates: ["diagnosis", "diagnosis_label", "malignant", "target", "label"]
+  patient_label_candidates: ["patient_risk", "patient_label", "patient_target", "patient_diagnosis"]
+  target_resolution: [384, 384]
+  train_fraction: 0.70
+  val_fraction: 0.15
+  test_fraction: 0.15
+  random_seed: 42

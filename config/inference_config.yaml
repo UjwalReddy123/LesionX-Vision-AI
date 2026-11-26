@@ -1,0 +1,5 @@
+inference:
+  device: auto
+  mc_dropout_passes: 20
+  ensemble_checkpoints: []
+  report_output_dir: "outputs/reports"

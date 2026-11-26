@@ -1,0 +1,11 @@
+training:
+  epochs: 50
+  batch_size: 16
+  num_workers: 4
+  gradient_accumulation: 1
+  amp: true
+  early_stopping_patience: 8
+  checkpoint_interval: 1
+  cv_folds: 5
+  resume: true
+  experiment_dir: "outputs/experiments"

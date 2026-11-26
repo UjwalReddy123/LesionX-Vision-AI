@@ -1,0 +1,5 @@
+evaluation:
+  metrics: [accuracy, precision, recall, f1, roc_auc, pr_auc]
+  calibration: [ece, brier]
+  bootstrap_samples: 1000
+  confidence_level: 0.95

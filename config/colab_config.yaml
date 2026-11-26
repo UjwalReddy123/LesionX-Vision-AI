@@ -1,0 +1,6 @@
+colab:
+  drive_mount: true
+  project_name: LesionX_Vision_AI
+  project_drive_root: "/content/drive/MyDrive"
+  dataset_drive_root: "/content/drive/MyDrive/LesionX_Datasets"
+  export_root: "/content/drive/MyDrive/LesionX_Exports"

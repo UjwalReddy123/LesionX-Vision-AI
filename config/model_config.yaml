@@ -1,0 +1,36 @@
+model:
+  visual:
+    name: efficientnet_v2_s
+    pretrained: true
+    image_size: 384
+    embedding_dim: 256
+    backbone_lr: 0.00001
+    head_lr: 0.0001
+    weight_decay: 0.0001
+  metadata:
+    hidden_dims: [128, 64]
+    embedding_dim: 64
+    dropout: 0.2
+  fusion:
+    hidden_dim: 256
+    dropout: 0.2
+  set_transformer:
+    embedding_dim: 256
+    num_heads: 4
+    num_layers: 2
+    ff_dim: 512
+    dropout: 0.2
+    num_induced_points: 16
+  outlier:
+    k: 5
+    metric: cosine
+  gat:
+    hidden_dim: 256
+    heads: 4
+    layers: 2
+    dropout: 0.2
+  temporal:
+    embedding_dim: 256
+    heads: 4
+    layers: 2
+    dropout: 0.2
